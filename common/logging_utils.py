@@ -48,5 +48,5 @@ def setup_logging(service_name: str, level: str = "INFO") -> None:
     handler.setFormatter(JsonFormatter(service_name))
     root.addHandler(handler)
 
-    logging.getLogger("pika").setLevel(logging.WARNING)
+    logging.getLogger("pika").setLevel(logging.CRITICAL)
     logging.getLogger("werkzeug").setLevel(logging.WARNING)

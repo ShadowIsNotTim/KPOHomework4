@@ -74,9 +74,16 @@ class _FakeConnection:
         self.is_open = True
         self.is_closed = False
         self.closed = False
+        self.process_events_calls = []
+        self.process_events_error = None
 
     def channel(self):
         return self.channel_obj
+
+    def process_data_events(self, time_limit=None):
+        self.process_events_calls.append(time_limit)
+        if self.process_events_error is not None:
+            raise self.process_events_error
 
     def close(self):
         self.closed = True
@@ -437,6 +444,33 @@ def test_json_publisher_reconnects_when_connection_closed(monkeypatch):
     conn1.is_closed = True
     conn1.is_open = False
     publisher.ensure()
+    assert publisher.connection is conn2
+    publisher.close()
+
+
+def test_json_publisher_ensure_keeps_heartbeat_alive(monkeypatch):
+    channel = _FakeChannel()
+    connection = _FakeConnection(channel)
+    monkeypatch.setattr(rabbit, "connect_rabbit", lambda url: connection)
+    publisher = JsonPublisher("amqp://example")
+    publisher.ensure()
+    publisher.ensure()
+    publisher.ensure()
+    assert connection.process_events_calls == [0, 0]
+
+
+def test_json_publisher_reconnects_if_heartbeat_processing_fails(monkeypatch):
+    channel1 = _FakeChannel()
+    conn1 = _FakeConnection(channel1)
+    conn1.process_events_error = RuntimeError("connection lost")
+    channel2 = _FakeChannel()
+    conn2 = _FakeConnection(channel2)
+    connections = iter([conn1, conn2])
+    monkeypatch.setattr(rabbit, "connect_rabbit", lambda url: next(connections))
+    publisher = JsonPublisher("amqp://example")
+    publisher.ensure()
+    publisher.ensure()
+    assert conn1.closed is True
     assert publisher.connection is conn2
     publisher.close()
 

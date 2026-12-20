@@ -84,6 +84,15 @@ class JsonPublisher:
             or self.channel.is_closed
         ):
             self.connect()
+            return
+        # Поддерживаем heartbeat и обрабатываем служебные кадры, пока relay
+        # простаивает между опросами outbox (BlockingConnection сам их не шлёт
+        # во время обычного time.sleep).
+        try:
+            self.connection.process_data_events(time_limit=0)
+        except Exception:
+            self.close()
+            self.connect()
 
     def publish(self, routing_key: str, envelope: dict) -> None:
         self.ensure()
