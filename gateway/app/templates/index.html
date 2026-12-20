@@ -1,0 +1,210 @@
+{% extends "base.html" %}
+{% block title %}ВышМаркет — витрина{% endblock %}
+{% block content %}
+<div class="page-head">
+    <div>
+        <h1>ВышМаркет</h1>
+        <p class="muted">Предновогодний маркетплейс НИУ ВШЭ: пополните счёт, выберите товар и оформите заказ — оплата запустится асинхронно.</p>
+    </div>
+    <span class="pill language">Демо-режим · без авторизации</span>
+</div>
+
+<div id="notifications" class="flash-stack" aria-live="polite"></div>
+
+<section class="card user-card" id="user">
+    <div class="user-card-row">
+        <div>
+            <h2>Покупатель</h2>
+            <p class="muted small-note">Регистрации нет: укажите любой ID — счёт и заказы будут привязаны к нему.</p>
+        </div>
+        <form id="user-form" class="user-form">
+            <label class="user-field">
+                ID пользователя
+                <input type="text" id="user-id-input" value="user-1" maxlength="128" autocomplete="off" required>
+            </label>
+            <button type="submit" class="button primary">Применить</button>
+        </form>
+    </div>
+</section>
+
+<div class="stats-grid" id="stats">
+    <div class="stat-card neutral">
+        <span>Баланс счёта</span>
+        <strong id="stat-balance">—</strong>
+        <small id="stat-account-note" class="muted">счёт не создан</small>
+    </div>
+    <div class="stat-card neutral">
+        <span>Всего заказов</span>
+        <strong id="stat-orders">0</strong>
+        <small class="muted">за текущего пользователя</small>
+    </div>
+    <div class="stat-card neutral">
+        <span>В обработке</span>
+        <strong id="stat-new">0</strong>
+        <small class="muted">статус NEW</small>
+    </div>
+    <div class="stat-card neutral">
+        <span>Оплачено</span>
+        <strong id="stat-finished">0</strong>
+        <small class="muted">статус FINISHED</small>
+    </div>
+</div>
+
+<section class="card" id="account">
+    <div class="section-head">
+        <h2>Счёт покупателя</h2>
+        <span class="pill pending" id="account-status-pill">не создан</span>
+    </div>
+    <div class="account-grid">
+        <div class="account-balance-box">
+            <div class="label">Текущий баланс</div>
+            <div class="balance-value" id="balance-value">—</div>
+            <p class="muted small-note" id="balance-note">Создайте счёт, чтобы оплачивать заказы.</p>
+            <div class="card-actions">
+                <button type="button" class="button primary" id="create-account-btn">Создать счёт</button>
+                <button type="button" class="button ghost" id="refresh-account-btn">Обновить</button>
+            </div>
+        </div>
+        <form id="topup-form" class="stack-form topup-form">
+            <label>
+                Сумма пополнения, ₽
+                <input type="number" id="topup-amount" min="0.01" step="0.01" placeholder="1000.00" required>
+            </label>
+            <button type="submit" class="button primary" id="topup-btn">Пополнить счёт</button>
+            <p class="muted small-note">В API сумма уходит целым числом в копейках — без чисел с плавающей точкой.</p>
+        </form>
+    </div>
+</section>
+
+<section id="catalog">
+    <div class="page-head" style="margin-top: 26px;">
+        <div>
+            <h1>Витрина</h1>
+            <p class="muted">Ассортимент скромный, но с иронией. Оформление заказа создаёт его в статусе NEW и запускает асинхронную оплату.</p>
+        </div>
+    </div>
+
+    <div class="card-grid shop-grid">
+        <article class="card assignment-card product-card">
+            <div class="card-topline">
+                <span class="pill language">Мерч</span>
+            </div>
+            <h2>Шоппер «ВышМаркет»</h2>
+            <p class="description">Плотный шоппер для конспектов, ноутбука и предновогодних покупок.</p>
+            <div class="product-price">590 ₽</div>
+            <div class="card-actions">
+                <button type="button" class="button primary"
+                        data-order-description="Шоппер «ВышМаркет»"
+                        data-order-amount="59000">Оформить заказ</button>
+            </div>
+        </article>
+
+        <article class="card assignment-card product-card">
+            <div class="card-topline">
+                <span class="pill language">Мерч</span>
+            </div>
+            <h2>Кружка «КПО»</h2>
+            <p class="description">Керамическая кружка для кофе перед защитой домашней работы.</p>
+            <div class="product-price">450 ₽</div>
+            <div class="card-actions">
+                <button type="button" class="button primary"
+                        data-order-description="Кружка «КПО»"
+                        data-order-amount="45000">Оформить заказ</button>
+            </div>
+        </article>
+
+        <article class="card assignment-card product-card">
+            <div class="card-topline">
+                <span class="pill language">Одежда</span>
+            </div>
+            <h2>Свитер «Сессия»</h2>
+            <p class="description">Тёплый свитер с надписью «успею до дедлайна».</p>
+            <div class="product-price">2 490 ₽</div>
+            <div class="card-actions">
+                <button type="button" class="button primary"
+                        data-order-description="Свитер «Сессия»"
+                        data-order-amount="249000">Оформить заказ</button>
+            </div>
+        </article>
+
+        <article class="card assignment-card product-card">
+            <div class="card-topline">
+                <span class="pill language">Мелочи</span>
+            </div>
+            <h2>Набор стикеров «Дедлайн»</h2>
+            <p class="description">Пять стикеров для ноутбука: дедлайн, кофе, баг, тесты и ещё один дедлайн.</p>
+            <div class="product-price">190 ₽</div>
+            <div class="card-actions">
+                <button type="button" class="button primary"
+                        data-order-description="Набор стикеров «Дедлайн»"
+                        data-order-amount="19000">Оформить заказ</button>
+            </div>
+        </article>
+
+        <article class="card assignment-card product-card">
+            <div class="card-topline">
+                <span class="pill language">Канцелярия</span>
+            </div>
+            <h2>Блокнот «Конспект»</h2>
+            <p class="description">Клетчатый блокнот для лекций по КПО и списков дел.</p>
+            <div class="product-price">320 ₽</div>
+            <div class="card-actions">
+                <button type="button" class="button primary"
+                        data-order-description="Блокнот «Конспект»"
+                        data-order-amount="32000">Оформить заказ</button>
+            </div>
+        </article>
+    </div>
+
+    <section class="card custom-order-card">
+        <h2>Свой заказ</h2>
+        <p class="muted small-note">Если нужного товара нет в витрине — опишите его сами.</p>
+        <form id="custom-order-form" class="grid-form custom-order-form">
+            <label>
+                Описание заказа
+                <input type="text" id="custom-order-description" maxlength="500" placeholder="Например, подарок к Новому году" required>
+            </label>
+            <label>
+                Сумма, ₽
+                <input type="number" id="custom-order-amount" min="0.01" step="0.01" placeholder="1000.00" required>
+            </label>
+            <div class="full">
+                <button type="submit" class="button primary">Оформить произвольный заказ</button>
+            </div>
+        </form>
+    </section>
+</section>
+
+<section id="orders">
+    <div class="orders-section-head">
+        <div>
+            <h2>Мои заказы</h2>
+            <p class="muted">Статус обновляется автоматически после обработки события оплаты.</p>
+        </div>
+        <button type="button" class="button ghost" id="refresh-orders-btn">Обновить</button>
+    </div>
+    <div class="card orders-card">
+        <div class="table-wrap" id="orders-table-wrap">
+            <table>
+                <thead>
+                <tr>
+                    <th>ID заказа</th>
+                    <th>Описание</th>
+                    <th>Сумма</th>
+                    <th>Статус</th>
+                </tr>
+                </thead>
+                <tbody id="orders-body"></tbody>
+            </table>
+        </div>
+        <div id="orders-empty" class="empty-state hidden">
+            <h2>Заказов пока нет</h2>
+            <p class="muted">Оформите первый заказ на витрине — он появится здесь.</p>
+        </div>
+    </div>
+</section>
+
+{% endblock %}
+{% block scripts %}
+<script src="{{ url_for('static', filename='app.js') }}"></script>
+{% endblock %}

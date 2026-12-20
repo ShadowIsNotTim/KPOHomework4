@@ -1,0 +1,306 @@
+{
+  "info": {
+    "name": "VyshMarket API — ДЗ №4",
+    "description": "Коллекция запросов к API Gateway «ВышМаркет»: Payments и Orders, включая асинхронный путь оплаты. Перед запуском выберите environment VyshMarket Local.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "item": [
+    {
+      "name": "Health",
+      "item": [
+        {
+          "name": "Gateway health",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status 200', function () { pm.response.to.have.status(200); });",
+                  "pm.test('service is gateway', function () { pm.expect(pm.response.json().service).to.eql('gateway'); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/health",
+              "host": ["{{baseUrl}}"],
+              "path": ["health"]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Payments",
+      "item": [
+        {
+          "name": "Create account",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status 200 or 201', function () { pm.expect([200, 201]).to.include(pm.response.code); });",
+                  "const body = pm.response.json();",
+                  "pm.test('account payload', function () {",
+                  "    pm.expect(body.user_id).to.eql(pm.environment.get('userId'));",
+                  "    pm.expect(body.balance).to.be.a('number');",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {"key": "X-User-Id", "value": "{{userId}}", "type": "text"},
+              {"key": "X-Correlation-Id", "value": "postman-create-account", "type": "text"}
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/payments/accounts",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "payments", "accounts"]
+            }
+          }
+        },
+        {
+          "name": "Top up account",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status 200', function () { pm.response.to.have.status(200); });",
+                  "const body = pm.response.json();",
+                  "pm.test('balance increased', function () { pm.expect(body.balance).to.be.at.least(100000); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {"key": "X-User-Id", "value": "{{userId}}", "type": "text"},
+              {"key": "Idempotency-Key", "value": "topup-{{$guid}}", "type": "text"},
+              {"key": "Content-Type", "value": "application/json", "type": "text"}
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"amount\": 100000\n}",
+              "options": {"raw": {"language": "json"}}
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/payments/accounts/top-up",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "payments", "accounts", "top-up"]
+            }
+          }
+        },
+        {
+          "name": "Get balance",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status 200', function () { pm.response.to.have.status(200); });",
+                  "const body = pm.response.json();",
+                  "pm.test('balance is integer', function () { pm.expect(Number.isInteger(body.balance)).to.be.true; });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {"key": "X-User-Id", "value": "{{userId}}", "type": "text"}
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/payments/accounts/balance",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "payments", "accounts", "balance"]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Orders",
+      "item": [
+        {
+          "name": "Create order (success expected)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status 201', function () { pm.response.to.have.status(201); });",
+                  "const body = pm.response.json();",
+                  "pm.test('new order', function () {",
+                  "    pm.expect(body.status).to.eql('NEW');",
+                  "    pm.expect(body.id).to.be.a('string');",
+                  "    pm.expect(body.amount).to.eql(59000);",
+                  "});",
+                  "pm.environment.set('orderId', body.id);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {"key": "X-User-Id", "value": "{{userId}}", "type": "text"},
+              {"key": "Idempotency-Key", "value": "order-{{$guid}}", "type": "text"},
+              {"key": "Content-Type", "value": "application/json", "type": "text"}
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"amount\": 59000,\n  \"description\": \"Шоппер «ВышМаркет»\"\n}",
+              "options": {"raw": {"language": "json"}}
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/orders",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "orders"]
+            }
+          }
+        },
+        {
+          "name": "Get order status",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status 200', function () { pm.response.to.have.status(200); });",
+                  "const body = pm.response.json();",
+                  "pm.test('known status', function () {",
+                  "    pm.expect(['NEW', 'FINISHED', 'CANCELLED']).to.include(body.status);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {"key": "X-User-Id", "value": "{{userId}}", "type": "text"}
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/orders/{{orderId}}",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "orders", "{{orderId}}"]
+            }
+          }
+        },
+        {
+          "name": "List orders",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status 200', function () { pm.response.to.have.status(200); });",
+                  "const body = pm.response.json();",
+                  "pm.test('orders array', function () {",
+                  "    pm.expect(body.orders).to.be.an('array');",
+                  "    pm.expect(body.orders.length).to.be.at.least(1);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {"key": "X-User-Id", "value": "{{userId}}", "type": "text"}
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/orders",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "orders"]
+            }
+          }
+        },
+        {
+          "name": "Create order (insufficient funds)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status 201', function () { pm.response.to.have.status(201); });",
+                  "const body = pm.response.json();",
+                  "pm.environment.set('failedOrderId', body.id);",
+                  "pm.test('new order', function () { pm.expect(body.status).to.eql('NEW'); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {"key": "X-User-Id", "value": "{{userId}}", "type": "text"},
+              {"key": "Idempotency-Key", "value": "order-fail-{{$guid}}", "type": "text"},
+              {"key": "Content-Type", "value": "application/json", "type": "text"}
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"amount\": 999999999,\n  \"description\": \"Слишком дорогой заказ\"\n}",
+              "options": {"raw": {"language": "json"}}
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/orders",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "orders"]
+            }
+          }
+        },
+        {
+          "name": "Get failed order status (CANCELLED expected)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status 200', function () { pm.response.to.have.status(200); });",
+                  "const body = pm.response.json();",
+                  "pm.test('failed order cancelled', function () {",
+                  "    pm.expect(['NEW', 'CANCELLED']).to.include(body.status);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {"key": "X-User-Id", "value": "{{userId}}", "type": "text"}
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/orders/{{failedOrderId}}",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "orders", "{{failedOrderId}}"]
+            }
+          }
+        }
+      ]
+    }
+  ],
+  "variable": [
+    {"key": "baseUrl", "value": "http://localhost:8082"},
+    {"key": "userId", "value": "user-1"}
+  ]
+}

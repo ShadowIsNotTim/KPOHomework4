@@ -1,0 +1,91 @@
+/* Дополнения витрины «ВышМаркет» к базовому академическому стилю. */
+
+.hidden { display: none !important; }
+
+.user-card { padding: 16px 20px; }
+.user-card-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 20px;
+    flex-wrap: wrap;
+}
+.user-card-row h2 { margin-bottom: 4px; }
+.user-card-row p { margin: 0; }
+.user-form { display: flex; align-items: flex-end; gap: 10px; flex-wrap: wrap; }
+.user-field { min-width: 240px; }
+
+.account-grid {
+    display: grid;
+    grid-template-columns: 1.1fr 0.9fr;
+    gap: 22px;
+    align-items: start;
+}
+.account-balance-box {
+    border: 1px solid var(--border);
+    background: var(--surface-soft);
+    border-radius: 2px;
+    padding: 16px;
+}
+.balance-value {
+    font-size: 34px;
+    font-weight: 800;
+    letter-spacing: -0.03em;
+    font-variant-numeric: tabular-nums;
+    margin: 2px 0 4px;
+}
+.topup-form {
+    border: 1px solid var(--border);
+    border-radius: 2px;
+    padding: 16px;
+    background: #fff;
+}
+.topup-form input:disabled { background: #f3f5f7; color: #9aa4b1; cursor: default; }
+
+.shop-grid { margin-bottom: 16px; }
+.product-card { border-top-color: var(--accent); }
+.product-card .product-price {
+    font-size: 20px;
+    font-weight: 800;
+    font-variant-numeric: tabular-nums;
+    margin: 4px 0 8px;
+}
+.product-card .description { min-height: 62px; -webkit-line-clamp: 3; }
+.product-card .card-actions { padding-top: 16px; }
+
+.custom-order-card { margin-top: 0; }
+.custom-order-card h2 { margin-bottom: 12px; }
+.custom-order-form { margin-top: 4px; }
+
+.orders-section-head {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 16px;
+    margin: 26px 0 14px;
+    padding-bottom: 12px;
+    border-bottom: 1px solid var(--border);
+}
+.orders-section-head h2 { font-size: 22px; margin: 0 0 4px; }
+.orders-section-head p { margin: 0; }
+.orders-card { padding: 0; overflow: hidden; }
+.orders-card .table-wrap { border: none; border-radius: 0; }
+.orders-card .empty-state { padding: 34px 24px; }
+
+.order-id {
+    display: inline-block;
+    max-width: 230px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    vertical-align: bottom;
+}
+.amount-cell { font-variant-numeric: tabular-nums; white-space: nowrap; font-weight: 700; }
+.status-pill { min-width: 74px; justify-content: center; }
+
+@media (max-width: 760px) {
+    .account-grid { grid-template-columns: 1fr; }
+    .user-form { width: 100%; }
+    .user-field { min-width: 0; flex: 1; }
+    .orders-section-head { flex-direction: column; align-items: flex-start; }
+}

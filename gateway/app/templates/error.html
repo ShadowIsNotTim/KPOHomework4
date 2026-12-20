@@ -1,0 +1,12 @@
+{% extends "base.html" %}
+{% block title %}Ошибка {{ code }} — ВышМаркет{% endblock %}
+{% block content %}
+<section class="card error-card">
+    <div class="error-code">{{ code }}</div>
+    <h1>{{ title or "Ошибка" }}</h1>
+    <p class="muted">{{ message or "Что-то пошло не так." }}</p>
+    <div class="card-actions" style="justify-content: center;">
+        <a class="button primary" href="{{ url_for('pages.index') }}">На главную</a>
+    </div>
+</section>
+{% endblock %}

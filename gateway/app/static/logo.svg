@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="ВышМаркет">
+  <rect x="2" y="2" width="60" height="60" fill="#ffffff" stroke="#1f3a5f" stroke-width="3"/>
+  <path d="M16 23 H48 L45 53 H19 Z" fill="#1f3a5f" stroke="#1f3a5f" stroke-width="2" stroke-linejoin="miter"/>
+  <path d="M25 24 V19 C25 14.6 28.1 11 32 11 C35.9 11 39 14.6 39 19 V24"
+        fill="none" stroke="#1f3a5f" stroke-width="3" stroke-linecap="square"/>
+  <path d="M25 38 L30 43 L40 32" fill="none" stroke="#ffffff" stroke-width="4"
+        stroke-linecap="square" stroke-linejoin="miter"/>
+</svg>
